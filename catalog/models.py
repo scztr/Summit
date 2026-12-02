@@ -1,4 +1,5 @@
 from django.db import models
+from django.core.validators import MinValueValidator, MaxValueValidator
 
 
 class Country(models.Model):
@@ -12,6 +13,16 @@ class Mountain(models.Model):
     country = models.ForeignKey(Country, on_delete=models.PROTECT)
     name = models.CharField(max_length=150)
     height = models.PositiveIntegerField()
+    latitude = models.FloatField(
+        null=True,
+        blank=True,
+        validators=[MinValueValidator(-90), MaxValueValidator(90)],
+    )
+    longitude = models.FloatField(
+        null=True,
+        blank=True,
+        validators=[MinValueValidator(-180), MaxValueValidator(180)],
+    )
     description = models.TextField()
     image = models.URLField(blank=True)
     summit_view = models.URLField(blank=True)

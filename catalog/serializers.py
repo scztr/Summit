@@ -7,10 +7,41 @@ class CountrySerializer(serializers.ModelSerializer):
         fields = ["id", "name", "description"]
 
 class MountainSerializer(serializers.ModelSerializer):
-    country_id = serializers.PrimaryKeyRelatedField(queryset=Country.objects.all(), source="country")
+    country_id = serializers.PrimaryKeyRelatedField(
+        queryset=Country.objects.all(),
+        source="country",
+    )
+
     class Meta:
         model = Mountain
-        fields = ["id", "country_id", "name", "height", "description", "image", "summit_view"]
+        fields = [
+            "id",
+            "country_id",
+            "name",
+            "height",
+            "latitude",
+            "longitude",
+            "description",
+            "image",
+            "summit_view",
+        ]
+
+    def validate(self, attrs):
+        latitude = attrs.get(
+            "latitude",
+            getattr(self.instance, "latitude", None),
+        )
+        longitude = attrs.get(
+            "longitude",
+            getattr(self.instance, "longitude", None),
+        )
+
+        if (latitude is None) != (longitude is None):
+            raise serializers.ValidationError(
+                "Широту та довготу потрібно вказати разом."
+            )
+
+        return attrs
 
 class RouteSerializer(serializers.ModelSerializer):
     mountain_id = serializers.PrimaryKeyRelatedField(queryset=Mountain.objects.all(), source="mountain")
