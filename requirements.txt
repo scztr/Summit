@@ -6,3 +6,4 @@ sqlparse>=0.6.0,<0.7.0
 djangorestframework-simplejwt
 drf-spectacular
 python-dotenv
+requests>=2.32,<3
