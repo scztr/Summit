@@ -92,6 +92,7 @@ DATABASES = {
     "default": {
         "ENGINE": "django.db.backends.sqlite3",
         "NAME": BASE_DIR / "db.sqlite3",
+        "OPTIONS": {"transaction_mode": "IMMEDIATE"},
     }
 }
 
@@ -141,6 +142,19 @@ MAILERS = {
         "BACKEND": "django.core.mail.backends.console.EmailBackend",
     },
 }
+
+if os.getenv("SMTP_HOST"):
+    DEFAULT_FROM_EMAIL = os.environ["SMTP_FROM_EMAIL"]
+    MAILERS["default"] = {
+        "BACKEND": "django.core.mail.backends.smtp.EmailBackend",
+        "OPTIONS": {
+            "host": os.environ["SMTP_HOST"],
+            "username": os.environ["SMTP_USERNAME"],
+            "password": os.environ["SMTP_PASSWORD"],
+            "use_tls": True,
+            "timeout": 10,
+        },
+    }
 
 REST_FRAMEWORK = {
     "EXCEPTION_HANDLER": "catalog.exceptions.api_exception_handler",

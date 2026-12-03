@@ -1,5 +1,20 @@
 from django.urls import path
-from .views import CountryList, CountryDetail, MountainDetail, MountainList, RouteList, RouteDetail, StopList, StopDetail, OrgList, OrgDetail, TripList, TripDetail
+
+from .views import (
+    CountryList,
+    CountryDetail,
+    MountainDetail,
+    MountainList,
+    RouteList,
+    RouteDetail,
+    StopList,
+    StopDetail,
+    OrgList,
+    OrgDetail,
+    TripList,
+    TripDetail,
+    TripBookingCreate,
+)
 from .weather_views import MountainWeatherView
 
 urlpatterns = [
@@ -20,4 +35,5 @@ urlpatterns = [
     path("organizers/<int:id>", OrgDetail.as_view()),
     path("trips", TripList.as_view()),
     path("trips/<int:id>", TripDetail.as_view()),
+    path("trips/<int:id>/book", TripBookingCreate.as_view()),
 ]

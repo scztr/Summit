@@ -1,6 +1,6 @@
 from django.db import models
+from django.conf import settings
 from django.core.validators import MinValueValidator, MaxValueValidator
-
 
 class Country(models.Model):
     name = models.CharField(max_length=100, unique=True)
@@ -89,3 +89,9 @@ class Trip(models.Model):
 
     def __str__(self):
         return self.title
+
+class TripBooking(models.Model):
+    trip = models.ForeignKey(Trip, on_delete=models.CASCADE, related_name = "booking")
+    user = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE)
+    class Meta:
+        constraints = [models.UniqueConstraint(fields=["trip", "user"], name="unique_trip_booking")]
