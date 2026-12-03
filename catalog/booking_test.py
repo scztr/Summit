@@ -1,7 +1,10 @@
+from concurrent.futures import ThreadPoolExecutor
+from threading import Barrier
 from unittest.mock import patch
 
 import pytest
-
+from django.db import connections
+from rest_framework.test import APIClient
 
 @pytest.mark.django_db(transaction=True)
 def test_booking_sends_confirmation(api_client, regular_usr, trip):
@@ -47,3 +50,28 @@ def test_cannot_book_full_trip(api_client, regular_usr, admin_usr, trip):
     assert response.data["errors"] == "Місць немає"
     assert trip.booking.get().user_id == admin_usr.id
     mail.assert_not_called()
+
+@pytest.mark.django_db(transaction=True)
+def test_two_users_book_last_place(trip, regular_usr, django_user_model):
+    second = django_user_model.objects.create_user(
+        username="second",
+        email="second@example.com",
+    )
+    url = f"/api/v1/trips/{trip.id}/book"
+    start = Barrier(2)
+
+    def book(user):
+        try:
+            client = APIClient()
+            client.force_authenticate(user=user)
+            start.wait(timeout=10)
+            return client.post(url).status_code
+        finally:
+            connections.close_all()
+
+    with patch("catalog.views.send_mail") as mail, ThreadPoolExecutor(2) as pool:
+        statuses = list(pool.map(book, [regular_usr, second]))
+
+    assert sorted(statuses) == [201, 409]
+    assert trip.booking.count() == 1
+    mail.assert_called_once()

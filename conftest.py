@@ -1,5 +1,5 @@
 from datetime import date
-
+from django.conf import settings
 import pytest
 from rest_framework.test import APIClient
 from django.contrib.auth.models import User
@@ -57,3 +57,8 @@ def trip(country):
         price=1200,
         capacity=1,
     )
+
+@pytest.fixture(scope="session")
+def django_db_modify_db_settings(tmp_path_factory):
+    db_file = tmp_path_factory.mktemp("db") / "test.sqlite3"
+    settings.DATABASES["default"]["TEST"]["NAME"] = str(db_file)
