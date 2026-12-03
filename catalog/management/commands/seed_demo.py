@@ -48,13 +48,13 @@ class Command(BaseCommand):
         nepal, _ = Country.objects.get_or_create(name="Непал", defaults={"description": "Гімалайські вершини та передгір’я."})
         hoverla, _ = Mountain.objects.update_or_create(
             country=ukraine, name="Говерла",
-            defaults=dict(height=2061, image=photo("hoverla.jpg"), summit_view=photo("hoverla-view.jpg"),
+            defaults=dict(height=2061, latitude=48.1602, longitude=24.5000, image=photo("hoverla.jpg"), summit_view=photo("hoverla-view.jpg"),
                           description="Найвища вершина України лежить на межі Івано-Франківської та Закарпатської "
                                       "областей. З вершини відкривається вид на Чорногору й сусідній Петрос."),
         )
         poon_hill, _ = Mountain.objects.update_or_create(
             country=nepal, name="Пун-Гіл",
-            defaults=dict(height=3210, image=photo("poon-hill.png"), summit_view=photo("poon-hill-view.jpg"),
+            defaults=dict(height=3210, latitude=28.4000, longitude=83.6895, image=photo("poon-hill.png"), summit_view=photo("poon-hill-view.jpg"),
                           description="Пагорб над селищем Горепані в природоохоронній зоні Аннапурни. "
                                       "З оглядової вежі видно масиви Аннапурни й Дхаулагірі."),
         )

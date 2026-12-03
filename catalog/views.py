@@ -393,6 +393,6 @@ class TripBookingCreate(APIView):
             return Response({"errors": "Запис на сходження закрито"}, status=409)
         if trip.booking.count() >= trip.capacity:
             return Response({"errors": "Місць немає"}, status = 409)
-        booking = trip.booking.create(user=request.user) 
+        booking = trip.booking.create(user=request.user)
         transaction.on_commit(lambda: send_booking_confirmation(booking), robust=True)
         return Response({"id": booking.id}, status = 201)
