@@ -1,6 +1,9 @@
 from rest_framework.views import APIView
 from rest_framework.response import Response
+from rest_framework.permissions import IsAuthenticated
 
+from django.core.mail import send_mail
+from django.db import transaction
 from .models import Country, Mountain, Route, Stop, Org, Trip
 from .serializers import CountrySerializer, MountainSerializer, RouteSerializer, StopSerializer, OrgSerializer, TripSerializer
 from django.db.models.deletion import ProtectedError
@@ -29,7 +32,7 @@ class CountryList(APIView):
         summary="Створити країну",
         description=(
             "Потрібен JWT адміністратора. Назва має бути унікальною. "
-            '400: `{"errors": {"name": ["..."]}}`.'
+            '400: `{"errors": {"name": ["..."]}`}.'
         ),
         request=CountrySerializer,
         responses={201: CountrySerializer, 400: dict, 401: dict, 403: dict},
@@ -365,3 +368,31 @@ class TripDetail(APIView):
             return Response({"errors": "Сходження не знайдено"}, status=404)
         trip.delete()
         return Response(status=204)    
+
+def send_booking_confirmation(booking):
+    trip = booking.trip
+    email = booking.user.email
+    send_mail(subject="Підтвердження запису на сходження",message=(
+            f"Ви записані на сходження «{trip.title}». "
+            f"Дата початку: {trip.start_date:%d.%m.%Y}."),
+            from_email=None,
+            recipient_list=[email])
+
+
+class TripBookingCreate(APIView):
+    permission_classes = [IsAuthenticated]
+    @transaction.atomic
+    def post(self, request, id):
+        try:
+            trip = Trip.objects.get(id=id)
+        except Trip.DoesNotExist:
+            return Response({"errors": "Сходження не знайдено"}, status=404)
+        if trip.booking.filter(user=request.user).exists():
+            return Response("Ви вже записані", status = 200)
+        if trip.status != "open":
+            return Response({"errors": "Запис на сходження закрито"}, status=409)
+        if trip.booking.count() >= trip.capacity:
+            return Response({"errors": "Місць немає"}, status = 409)
+        booking = trip.booking.create(user=request.user) 
+        transaction.on_commit(lambda: send_booking_confirmation(booking), robust=True)
+        return Response({"id": booking.id}, status = 201)
