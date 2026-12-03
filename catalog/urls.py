@@ -1,5 +1,6 @@
 from django.urls import path
 from .views import CountryList, CountryDetail, MountainDetail, MountainList, RouteList, RouteDetail, StopList, StopDetail, OrgList, OrgDetail, TripList, TripDetail
+from .favorite_views import FavoriteList, FavoriteDetail
 
 urlpatterns = [
     path("countries", CountryList.as_view()),
@@ -14,4 +15,14 @@ urlpatterns = [
     path("organizers/<int:id>", OrgDetail.as_view()),
     path("trips", TripList.as_view()),
     path("trips/<int:id>", TripDetail.as_view()),
+    path(
+        "favorites",
+        FavoriteList.as_view(),
+        name="favorite-list",
+    ),
+    path(
+        "favorites/<int:id>",
+        FavoriteDetail.as_view(),
+        name="favorite-detail",
+    ),
 ]
