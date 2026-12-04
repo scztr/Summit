@@ -112,6 +112,7 @@ def test_user_adds_favorite(authorized_client, regular_usr, trip):
 
     trip.refresh_from_db()
     assert trip.capacity == 10
+    assert not trip.booking.exists()
 
 
 def test_repeated_add_returns_existing_favorite(
