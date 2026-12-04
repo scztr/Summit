@@ -1,3 +1,6 @@
 from django.contrib import admin
 
-# Register your models here.
+from .models import Country, Favorite, Mountain, Org, Route, Stop, Trip
+
+
+admin.site.register([Country, Mountain, Route, Stop, Org, Trip, Favorite])

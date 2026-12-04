@@ -1,5 +1,5 @@
 from rest_framework import serializers
-from .models import Country, Mountain, Route, Stop, Org, Trip
+from .models import Country, Mountain, Route, Stop, Org, Trip, Favorite
 
 class CountrySerializer(serializers.ModelSerializer):
     class Meta:
@@ -89,3 +89,18 @@ class TripSerializer(serializers.ModelSerializer):
         else:
             return value     
 
+
+class FavoriteCreateSerializer(serializers.Serializer):
+    trip_id = serializers.PrimaryKeyRelatedField(
+        queryset=Trip.objects.all(),
+        source="trip",
+    )
+
+
+class FavoriteSerializer(serializers.ModelSerializer):
+    trip = TripSerializer(read_only=True)
+
+    class Meta:
+        model = Favorite
+        fields = ["id", "trip", "created_at"]
+        read_only_fields = fields

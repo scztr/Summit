@@ -90,6 +90,32 @@ class Trip(models.Model):
     def __str__(self):
         return self.title
 
+
+class Favorite(models.Model):
+    user = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.CASCADE,
+        related_name="favorites",
+    )
+    trip = models.ForeignKey(
+        Trip,
+        on_delete=models.CASCADE,
+        related_name="favorites",
+    )
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        constraints = [
+            models.UniqueConstraint(
+                fields=["user", "trip"],
+                name="unique_favorite_user_trip",
+            ),
+        ]
+        ordering = ["-created_at", "-id"]
+
+    def __str__(self):
+        return f"{self.user_id}: {self.trip_id}"
+
 class TripBooking(models.Model):
     trip = models.ForeignKey(Trip, on_delete=models.CASCADE, related_name = "booking")
     user = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE)
