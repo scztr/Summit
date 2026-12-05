@@ -381,18 +381,25 @@ def send_booking_confirmation(booking):
 
 class TripBookingCreate(APIView):
     permission_classes = [IsAuthenticated]
+
     @transaction.atomic
     def post(self, request, id):
         try:
-            trip = Trip.objects.get(id=id)
+            trip = Trip.objects.select_for_update().get(id=id)
         except Trip.DoesNotExist:
             return Response({"errors": "Сходження не знайдено"}, status=404)
         if trip.booking.filter(user=request.user).exists():
             return Response("Ви вже записані", status = 200)
         if trip.status != "open":
             return Response({"errors": "Запис на сходження закрито"}, status=409)
-        if trip.booking.count() >= trip.capacity:
-            return Response({"errors": "Місць немає"}, status = 409)
+        remaining = trip.capacity - trip.booking.count()
+        if remaining <= 0:
+            return Response({"errors": "Місць немає"}, status=409)
+
         booking = trip.booking.create(user=request.user)
+        if remaining == 1:
+            trip.status = "closed"
+            trip.save(update_fields=["status"])
+
         transaction.on_commit(lambda: send_booking_confirmation(booking), robust=True)
-        return Response({"id": booking.id}, status = 201)
+        return Response({"id": booking.id, "trip_status": trip.status}, status=201)
